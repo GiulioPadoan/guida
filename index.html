@@ -69,4 +69,43 @@ footer{font-size:14px;line-height:1.5;color:#46536F;padding:24px 0 34px;text-ali
 <p class="num">Il mio numero da salvare: <b>347 866 5252</b></p>
 </div></section>
 <footer><div class="w">Giulio Padoan · Il Tuo Consulente di Fiducia<br>P.IVA 04455360232<br><a href="https://www.iltuoconsulentedifiducia.net/politica-sulla-privacy">Informativa sulla privacy</a></div></footer>
+<script>
+/* Contatore anonimo: solo totali per giorno. Niente cookie, niente dati della persona. */
+(function () {
+  var URL_CONTATORE = 'https://script.google.com/macros/s/AKfycbx322azL0Gapkx1S94d1bW2yi37JGKWUxKyZO9kqgHDDGbPzg4jkTEw_FNVtUL1jtZpFQ/exec';
+  var q = new URLSearchParams(location.search), s = (q.get('utm_source') || '').toLowerCase(), r = document.referrer.toLowerCase();
+  var origine = q.has('prova') ? 'Prova'
+    : /instagram|^ig$/.test(s) || /instagram\./.test(r) ? 'Instagram'
+    : /facebook|^fb$/.test(s) || /facebook\./.test(r) ? 'Facebook'
+    : q.has('fbclid') || s === 'meta' ? 'Meta' : 'Altro';
+  var fatti = {}, nav = performance.getEntriesByType ? performance.getEntriesByType('navigation')[0] : null;
+  if (!URL_CONTATORE || (nav && nav.type !== 'navigate')) return;   // chi ricarica o torna indietro non si conta due volte
+  function conta(p) {
+    if (fatti[p]) return;
+    fatti[p] = true;
+    try { navigator.sendBeacon(URL_CONTATORE, JSON.stringify({ p: p, o: origine })); } catch (e) {}
+  }
+  function parti() {
+    conta('aperta');
+    if (window.IntersectionObserver) {
+      var io = new IntersectionObserver(function (l) {
+        l.forEach(function (x) { if (x.isIntersecting) { conta(x.target.getAttribute('data-passo')); io.unobserve(x.target); } });
+      });
+      [['main hr:nth-of-type(2)', 'meta'], ['.wa .btn', 'fondo']].forEach(function (c) {
+        var el = document.querySelector(c[0]);
+        if (el) { el.setAttribute('data-passo', c[1]); io.observe(el); }
+      });
+    }
+  }
+  document.querySelector('.wa .btn').addEventListener('click', function () { conta('whatsapp'); });
+  // la pagina caricata di nascosto da Meta non conta: serve che sia davvero sullo schermo da un secondo
+  var t = null;
+  function guarda() {
+    clearTimeout(t);
+    if (document.visibilityState === 'visible' && !fatti.aperta) t = setTimeout(parti, 1000);
+  }
+  document.addEventListener('visibilitychange', guarda);
+  guarda();
+})();
+</script>
 </body></html>
