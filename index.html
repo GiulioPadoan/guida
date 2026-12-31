@@ -91,7 +91,7 @@ footer{font-size:14px;line-height:1.5;color:#46536F;padding:24px 0 34px;text-ali
       var io = new IntersectionObserver(function (l) {
         l.forEach(function (x) { if (x.isIntersecting) { conta(x.target.getAttribute('data-passo')); io.unobserve(x.target); } });
       });
-      [['main hr:nth-of-type(2)', 'meta'], ['.wa .btn', 'fondo']].forEach(function (c) {
+      [['main figure', 'inizio'], ['main hr:nth-of-type(2)', 'meta'], ['.wa .btn', 'fondo']].forEach(function (c) {
         var el = document.querySelector(c[0]);
         if (el) { el.setAttribute('data-passo', c[1]); io.observe(el); }
       });
